@@ -1,4 +1,19 @@
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Moon,
+  Sun,
+} from 'lucide-react'
+import { Card } from '@/design-system'
+import { getCurrentWeather, getOnThisDay } from '@/network'
 import avatarImg from '@/assets/avatar.jpg'
 import Galaxy from '@/effect/Galaxy'
 import { siteContent } from '@/data/siteContent'
@@ -8,8 +23,18 @@ const fadeUp = {
   animate: { opacity: 1, y: 0 },
 }
 
+const fadeSwap = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -6 },
+}
+
+const FALLBACK_COORDS = { latitude: 31.2304, longitude: 121.4737 }
+
 export function AvatarHero() {
   const { profile } = siteContent
+  const weather = useWeather()
+  const history = useOnThisDay()
 
   function scrollToNext() {
     document.getElementById('social-strip')?.scrollIntoView({
@@ -121,7 +146,238 @@ export function AvatarHero() {
             </li>
           ))}
         </motion.ul>
+
+        <motion.div
+          className="mt-8 w-full max-w-[720px] grid gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+          {...fadeUp}
+          transition={{ delay: 0.28, duration: 0.5 }}
+        >
+          <WeatherCard state={weather} />
+          <HistoryCard state={history} />
+        </motion.div>
       </div>
     </section>
   )
+}
+
+function useWeather() {
+  const [state, setState] = useState({ status: 'loading', data: null })
+
+  useEffect(() => {
+    let cancelled = false
+
+    readCoords()
+      .then(getCurrentWeather)
+      .then((data) => {
+        if (!cancelled) setState({ status: 'ready', data })
+      })
+      .catch((error) => {
+        console.error('Weather request failed', error)
+        if (!cancelled) setState({ status: 'error', data: null })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return state
+}
+
+function useOnThisDay() {
+  const [state, setState] = useState({ status: 'loading', data: null })
+
+  useEffect(() => {
+    let cancelled = false
+
+    getOnThisDay()
+      .then((data) => {
+        if (!cancelled) setState({ status: 'ready', data })
+      })
+      .catch((error) => {
+        console.error('History request failed', error)
+        if (!cancelled) setState({ status: 'error', data: null })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return state
+}
+
+function readCoords() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      resolve(FALLBACK_COORDS)
+      return
+    }
+
+    const timer = window.setTimeout(() => resolve(FALLBACK_COORDS), 3500)
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        window.clearTimeout(timer)
+        resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        })
+      },
+      () => {
+        window.clearTimeout(timer)
+        resolve(FALLBACK_COORDS)
+      },
+      {
+        enableHighAccuracy: false,
+        maximumAge: 30 * 60 * 1000,
+        timeout: 3000,
+      },
+    )
+  })
+}
+
+function WeatherCard({ state }) {
+  return (
+    <Card variant="flat" animated={false} className="h-full min-h-[148px] text-left">
+      <p className="text-accent text-[11px] font-medium tracking-[0.16em]">
+        WEATHER
+      </p>
+      <div className="mt-4" aria-live="polite" aria-busy={state.status === 'loading'}>
+        <AnimatePresence mode="wait">
+          {state.status === 'loading' && (
+            <InsightSkeleton key="weather-loading" lines={2} />
+          )}
+          {state.status === 'error' && (
+            <motion.p
+              key="weather-error"
+              className="text-text-muted text-[13px]"
+              {...fadeSwap}
+              transition={{ duration: 0.35 }}
+            >
+              Weather is unavailable right now.
+            </motion.p>
+          )}
+          {state.status === 'ready' && state.data && (
+            <motion.div
+              key="weather-ready"
+              className="flex items-start gap-3"
+              {...fadeSwap}
+              transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            >
+              <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-accent">
+                <WeatherIcon
+                  code={state.data.weatherCode}
+                  isDay={state.data.isDay}
+                />
+              </span>
+              <div>
+                <p className="text-text-primary text-[28px] font-semibold leading-none">
+                  {state.data.temperatureC}°
+                </p>
+                <p className="text-text-primary text-[14px] font-medium mt-2">
+                  {state.data.label}
+                </p>
+                <p className="text-text-muted text-[12px] font-medium mt-1">
+                  Feels {state.data.apparentC}° · {state.data.humidity}% humidity
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </Card>
+  )
+}
+
+function HistoryCard({ state }) {
+  return (
+    <Card variant="flat" animated={false} className="h-full min-h-[148px] text-left">
+      <p className="text-accent text-[11px] font-medium tracking-[0.16em]">
+        ON THIS DAY
+      </p>
+      <div className="mt-4" aria-live="polite" aria-busy={state.status === 'loading'}>
+        <AnimatePresence mode="wait">
+          {state.status === 'loading' && (
+            <InsightSkeleton key="history-loading" lines={3} />
+          )}
+          {state.status === 'error' && (
+            <motion.p
+              key="history-error"
+              className="text-text-muted text-[13px]"
+              {...fadeSwap}
+              transition={{ duration: 0.35 }}
+            >
+              History is unavailable right now.
+            </motion.p>
+          )}
+          {state.status === 'ready' && state.data && (
+            <motion.a
+              key="history-ready"
+              href={state.data.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block group"
+              {...fadeSwap}
+              transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            >
+              <p className="text-text-primary text-[28px] font-semibold leading-none">
+                {state.data.year}
+              </p>
+              <p className="text-text-muted text-[13px] leading-relaxed mt-3 line-clamp-3 group-hover:text-text-primary transition-colors">
+                {state.data.text}
+              </p>
+            </motion.a>
+          )}
+        </AnimatePresence>
+      </div>
+    </Card>
+  )
+}
+
+function InsightSkeleton({ lines }) {
+  return (
+    <motion.div
+      className="space-y-3"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+    >
+      <ShimmerBar className="h-7 w-20 rounded-[var(--radius-inner)]" />
+      {Array.from({ length: lines }, (_, index) => (
+        <ShimmerBar
+          key={index}
+          className={`h-3 rounded-full ${index === lines - 1 ? 'w-2/3' : 'w-full'}`}
+        />
+      ))}
+    </motion.div>
+  )
+}
+
+function ShimmerBar({ className }) {
+  return (
+    <div className={`relative overflow-hidden bg-surface-elevated ${className}`}>
+      <motion.span
+        aria-hidden="true"
+        className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+        initial={{ x: '-120%' }}
+        animate={{ x: '220%' }}
+        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+    </div>
+  )
+}
+
+function WeatherIcon({ code, isDay }) {
+  const iconProps = { size: 18, strokeWidth: 1.7 }
+
+  if (code === 0) return isDay ? <Sun {...iconProps} /> : <Moon {...iconProps} />
+  if (code <= 2) return isDay ? <CloudSun {...iconProps} /> : <CloudMoon {...iconProps} />
+  if (code === 3) return <Cloud {...iconProps} />
+  if (code === 45 || code === 48) return <CloudFog {...iconProps} />
+  if (code >= 51 && code <= 57) return <CloudDrizzle {...iconProps} />
+  if (code >= 71 && code <= 86) return <CloudSnow {...iconProps} />
+  if (code >= 95) return <CloudLightning {...iconProps} />
+  return <CloudRain {...iconProps} />
 }
