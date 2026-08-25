@@ -13,12 +13,8 @@ export function ContactSection() {
   }
 
   return (
-    <SiteSection id="contact-section" number="05" title="CONTACT" className="!mb-16">
+    <SiteSection id="contact-section" className="!mb-8">
       <div className="bg-cream rounded-[var(--radius-cta)] p-8 lg:p-12 overflow-hidden">
-        <p className="text-text-on-light text-[12px] font-medium mb-10">
-          {contact.eyebrow}
-        </p>
-
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           <div>
             <h2 className="text-text-on-light text-[36px] lg:text-[52px] font-semibold leading-tight">

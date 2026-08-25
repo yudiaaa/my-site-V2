@@ -16,11 +16,7 @@ export function SiteAuth() {
   const [profileOpen, setProfileOpen] = useState(false)
 
   return (
-    <div
-      className={`pointer-events-none fixed inset-x-0 top-0 z-[100] flex pt-3 sm:pt-4 ${
-        user ? 'justify-end pr-4 sm:pr-6' : 'justify-center'
-      }`}
-    >
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-end pt-3 sm:pt-4 pr-4 sm:pr-6">
       <AnimatePresence mode="wait">
         {user ? (
           <motion.div
@@ -67,7 +63,7 @@ export function SiteAuth() {
         ) : (
           <motion.div
             key="login"
-            className="pointer-events-auto w-[min(340px,calc(100%-24px))]"
+            className="pointer-events-auto w-[min(300px,calc(100vw-5.5rem))]"
             initial={{ y: -28, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}

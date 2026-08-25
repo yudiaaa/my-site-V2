@@ -37,20 +37,16 @@ export function AvatarHero() {
   const history = useOnThisDay()
 
   function scrollToNext() {
-    document.getElementById('social-strip')?.scrollIntoView({
+    document.getElementById('portfolio-gallery')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     })
   }
 
   return (
-    <section
-      id="avatar-hero"
-      className="relative mb-16 lg:mb-24 overflow-hidden"
-    >
-      {/* Soft galaxy wash behind the profile stack */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] sm:h-[480px] opacity-90">
-        <div className="absolute inset-0 overflow-hidden">
+    <section id="avatar-hero" className="relative overflow-hidden">
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[460px] w-full max-w-[1200px] -translate-x-1/2 px-6 opacity-90 sm:h-[520px] lg:px-[120px]">
+        <div className="relative h-full overflow-hidden">
           <Galaxy
             mouseInteraction={false}
             mouseRepulsion={false}
@@ -66,15 +62,14 @@ export function AvatarHero() {
             speed={1}
             transparent
           />
+          <div
+            className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/40 to-bg"
+            aria-hidden="true"
+          />
         </div>
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/40 to-bg"
-          aria-hidden="true"
-        />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center text-center pt-10 sm:pt-14 pb-4">
-        {/* Avatar */}
+      <div className="relative z-10 flex flex-col items-center text-center px-6 pt-14 sm:pt-16 pb-8">
         <motion.div
           className="avatar-img relative size-[120px] sm:size-[148px] rounded-full overflow-hidden border border-white/15 shadow-[0_0_80px_rgba(255,255,255,0.08)]"
           {...fadeUp}
@@ -87,7 +82,6 @@ export function AvatarHero() {
           />
         </motion.div>
 
-        {/* Status + SCROLL cue */}
         <motion.button
           type="button"
           onClick={scrollToNext}
@@ -103,7 +97,6 @@ export function AvatarHero() {
           <span className="w-px h-7 bg-text-primary/70 group-hover:bg-accent transition-colors" />
         </motion.button>
 
-        {/* Name */}
         <motion.h1
           className="display-name mt-10 sm:mt-12 text-text-primary text-[40px] sm:text-[52px] lg:text-[64px] font-semibold tracking-tight leading-none"
           {...fadeUp}
@@ -112,7 +105,6 @@ export function AvatarHero() {
           {profile.name}
         </motion.h1>
 
-        {/* Role badge */}
         <motion.div
           className="mt-5 inline-flex items-center rounded-full border border-border bg-surface/80 px-4 py-2"
           {...fadeUp}
@@ -123,7 +115,6 @@ export function AvatarHero() {
           </span>
         </motion.div>
 
-        {/* Bio */}
         <motion.p
           className="tagline mt-6 max-w-[540px] text-text-muted text-[15px] sm:text-[16px] leading-relaxed px-2"
           {...fadeUp}
@@ -132,7 +123,6 @@ export function AvatarHero() {
           {profile.bio}
         </motion.p>
 
-        {/* Tag pills */}
         <motion.ul
           className="mt-8 flex flex-wrap items-center justify-center gap-2.5 max-w-[720px]"
           {...fadeUp}
@@ -148,6 +138,7 @@ export function AvatarHero() {
         </motion.ul>
 
         <motion.div
+          id="insights"
           className="mt-8 w-full max-w-[720px] grid gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
           {...fadeUp}
           transition={{ delay: 0.28, duration: 0.5 }}

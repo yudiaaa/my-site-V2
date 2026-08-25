@@ -1,6 +1,6 @@
 export const siteContent = {
   profile: {
-    name: '雨蝶',
+    name: 'Yudia',
     role: 'AI Product',
     badge: 'AI PRODUCT EXPLORER',
     eyebrow: 'AI PRODUCT · RESEARCH · VIBE CODING',
@@ -17,28 +17,12 @@ export const siteContent = {
   },
 
   social: [
-    { label: 'GitHub', href: 'https://github.com', icon: 'github' },
     { label: 'X', href: 'https://x.com', icon: 'x' },
     { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
+    { label: 'Facebook', href: 'https://facebook.com', icon: 'facebook' },
     { label: 'Email', href: 'mailto:hello@example.com', icon: 'mail' },
-  ],
-
-  timeline: [
-    {
-      year: '2026',
-      title: 'AI PRODUCT',
-      description: 'Agent workflows, evaluation, prompt iteration',
-    },
-    {
-      year: '2025',
-      title: 'RESEARCH + CONTENT',
-      description: 'User interviews, editorial systems, cross-cultural work',
-    },
-    {
-      year: 'NOW',
-      title: 'VIBE CODING',
-      description: 'From prompt → context → build → review → deploy',
-    },
+    { label: 'WeChat', icon: 'wechat', copy: 'yudia' },
+    { label: 'Phone', href: '#contact-section', icon: 'phone' },
   ],
 
   portfolio: [
@@ -63,7 +47,6 @@ export const siteContent = {
   ],
 
   contact: {
-    eyebrow: '05 / CONTACT',
     heading: ['Have a fuzzy idea?', "Let's make it tangible."],
     description:
       'Open to product conversations, collaborations, and ambitious experiments.',
@@ -71,8 +54,13 @@ export const siteContent = {
   },
 
   footer: {
-    name: '雨蝶',
+    name: 'Yudia',
+    bio: 'Exploring AI products, interfaces, and human workflows.',
     credit: 'Built with Figma → Cursor → React',
     year: new Date().getFullYear(),
+    links: [
+      { label: 'Work', href: '#portfolio-gallery' },
+      { label: 'Contact', href: '#contact-section' },
+    ],
   },
 }

@@ -66,7 +66,7 @@ function PortfolioCard({ title, meta, span = 'half', index = 0 }) {
 
 export function PortfolioGallery() {
   return (
-    <SiteSection id="portfolio-gallery" number="04" title="SELECTED WORK">
+    <SiteSection id="portfolio-gallery">
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
         <h2 className="text-text-primary text-[32px] lg:text-[58px] font-semibold leading-tight max-w-[420px]">
           Selected work,
