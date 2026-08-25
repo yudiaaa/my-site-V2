@@ -1,7 +1,15 @@
 import { historyClient, weatherClient } from './client'
-import { describeWeather, pickHistoryEvent } from './utils'
+import { describeWeather, pickHistoryEvent, withMinimumDelay } from './utils'
 
-export async function getOnThisDay(date = new Date()) {
+export function getOnThisDay(date = new Date()) {
+  return withMinimumDelay(loadOnThisDay(date))
+}
+
+export function getCurrentWeather(coords) {
+  return withMinimumDelay(loadCurrentWeather(coords))
+}
+
+async function loadOnThisDay(date) {
   const month = date.getMonth() + 1
   const day = date.getDate()
   const payload = await historyClient.get(`date/${month}/${day}`).json()
@@ -19,7 +27,7 @@ export async function getOnThisDay(date = new Date()) {
   }
 }
 
-export async function getCurrentWeather({ latitude, longitude }) {
+async function loadCurrentWeather({ latitude, longitude }) {
   const payload = await weatherClient
     .get('v1/forecast', {
       searchParams: {

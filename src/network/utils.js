@@ -39,3 +39,22 @@ export function pickHistoryEvent(events, date = new Date()) {
     date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate()
   return events[seed % events.length]
 }
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
+export async function withMinimumDelay(promise, ms = 2000) {
+  const [outcome] = await Promise.all([
+    Promise.resolve(promise).then(
+      (value) => ({ ok: true, value }),
+      (error) => ({ ok: false, error }),
+    ),
+    wait(ms),
+  ])
+
+  if (!outcome.ok) throw outcome.error
+  return outcome.value
+}

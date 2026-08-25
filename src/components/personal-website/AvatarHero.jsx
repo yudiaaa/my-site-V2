@@ -246,7 +246,7 @@ function WeatherCard({ state }) {
       <div className="mt-4" aria-live="polite" aria-busy={state.status === 'loading'}>
         <AnimatePresence mode="wait">
           {state.status === 'loading' && (
-            <InsightSkeleton key="weather-loading" lines={2} />
+            <InsightLoader key="weather-loading" label="READING THE SKY" />
           )}
           {state.status === 'error' && (
             <motion.p
@@ -299,7 +299,7 @@ function HistoryCard({ state }) {
       <div className="mt-4" aria-live="polite" aria-busy={state.status === 'loading'}>
         <AnimatePresence mode="wait">
           {state.status === 'loading' && (
-            <InsightSkeleton key="history-loading" lines={3} />
+            <InsightLoader key="history-loading" label="OPENING THE ARCHIVE" />
           )}
           {state.status === 'error' && (
             <motion.p
@@ -335,37 +335,87 @@ function HistoryCard({ state }) {
   )
 }
 
-function InsightSkeleton({ lines }) {
+function InsightLoader({ label }) {
   return (
     <motion.div
-      className="space-y-3"
+      className="relative flex items-center gap-4 min-h-[88px] overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.3 }}
     >
-      <ShimmerBar className="h-7 w-20 rounded-[var(--radius-inner)]" />
-      {Array.from({ length: lines }, (_, index) => (
-        <ShimmerBar
-          key={index}
-          className={`h-3 rounded-full ${index === lines - 1 ? 'w-2/3' : 'w-full'}`}
-        />
-      ))}
-    </motion.div>
-  )
-}
-
-function ShimmerBar({ className }) {
-  return (
-    <div className={`relative overflow-hidden bg-surface-elevated ${className}`}>
       <motion.span
         aria-hidden="true"
-        className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
         initial={{ x: '-120%' }}
-        animate={{ x: '220%' }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+        animate={{ x: '180%' }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
       />
-    </div>
+
+      <div className="relative size-14 shrink-0">
+        <span
+          className="absolute inset-2 rounded-full bg-accent/15 blur-md"
+          aria-hidden="true"
+        />
+        <motion.span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full"
+          style={{
+            background:
+              'conic-gradient(from 0deg, transparent 0%, #b8f21f 38%, #6e40f2 68%, transparent 100%)',
+            mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))',
+            WebkitMask:
+              'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))',
+          }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
+        />
+        <motion.span
+          aria-hidden="true"
+          className="absolute inset-[5px] rounded-full"
+          style={{
+            background:
+              'conic-gradient(from 180deg, transparent 0%, #f26133 30%, transparent 58%)',
+            mask: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))',
+            WebkitMask:
+              'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))',
+          }}
+          animate={{ rotate: -360 }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
+        />
+        <motion.span
+          className="absolute inset-0"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+        >
+          <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_10px_rgba(184,242,31,0.95)]" />
+        </motion.span>
+        <motion.span
+          className="absolute inset-[18px] rounded-full bg-accent"
+          animate={{ scale: [1, 1.18, 1], opacity: [0.75, 1, 0.75] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ boxShadow: '0 0 16px rgba(184,242,31,0.85)' }}
+        />
+      </div>
+
+      <div className="relative min-w-0 flex-1">
+        <motion.p
+          className="text-[11px] font-medium tracking-[0.22em] text-text-primary"
+          animate={{ opacity: [0.45, 1, 0.45] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {label}
+        </motion.p>
+        <div className="mt-3 h-[2px] overflow-hidden rounded-full bg-surface-elevated">
+          <motion.div
+            className="h-full origin-left rounded-full bg-gradient-to-r from-purple via-accent to-cream"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
+          />
+        </div>
+      </div>
+    </motion.div>
   )
 }
 
