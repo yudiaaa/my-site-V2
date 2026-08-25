@@ -1,12 +1,26 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { invokeProfiles, invokeUpdateProfile } from '@/network'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  const refreshProfile = useCallback(async () => {
+    const result = await invokeProfiles()
+    setProfile(result.profile)
+    return result.profile
+  }, [])
+
+  const updateProfile = useCallback(async (patch) => {
+    const result = await invokeUpdateProfile(patch)
+    setProfile(result.profile)
+    return result.profile
+  }, [])
 
   useEffect(() => {
     if (!supabase) {
@@ -40,6 +54,23 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!user) {
+      setProfile(null)
+      return undefined
+    }
+
+    let cancelled = false
+    refreshProfile().catch((error) => {
+      if (cancelled) return
+      console.error('加载用户资料失败', error)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id, refreshProfile])
+
   async function signUp(email, password) {
     if (!supabase) throw new Error('Supabase is not configured')
     const { data, error } = await supabase.auth.signUp({ email, password })
@@ -67,7 +98,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user, loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{ session, user, profile, loading, signUp, signIn, signOut, refreshProfile, updateProfile }}
+    >
       {children}
     </AuthContext.Provider>
   )

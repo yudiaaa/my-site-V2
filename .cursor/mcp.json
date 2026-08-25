@@ -8,9 +8,13 @@
           "--stdio"
         ],
         "env": {
-          "FIGMA_API_KEY": "figd_A3LmKGgrpnCbJg8hxcn33vk4K_saIGuppEB5FCkf"
+          "FIGMA_API_KEY": "figd_1jRITYtz2a4APvleLNFeSOKk7KHyn2-arsc8aVVg"
         },
         "fromGalleryId": "GLips.Figma-Context-MCP"
+      },
+          "supabase": {
+            "type": "http",
+            "url": "https://mcp.supabase.com/mcp?project_ref=v&read_only=true&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions"
+          }  
+        }
       }
-  }
-}

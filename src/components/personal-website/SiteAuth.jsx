@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Button, Input } from '@/design-system'
 import { useAuth } from '@/auth/AuthProvider'
+import { ProfileDialog } from './ProfileDialog'
 
 const spring = {
   type: 'spring',
@@ -11,7 +12,8 @@ const spring = {
 }
 
 export function SiteAuth() {
-  const { user, signOut } = useAuth()
+  const { user, profile, signOut } = useAuth()
+  const [profileOpen, setProfileOpen] = useState(false)
 
   return (
     <div
@@ -29,12 +31,38 @@ export function SiteAuth() {
             exit={{ y: -14, opacity: 0 }}
             transition={spring}
           >
-            <span className="hidden sm:inline max-w-[180px] truncate rounded-[var(--radius-pill)] bg-surface/90 px-3 py-2 text-text-muted text-[12px] backdrop-blur-md">
-              {user.email}
-            </span>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="flex items-center gap-2 max-w-[240px] sm:max-w-[280px] rounded-[var(--radius-pill)] bg-surface/90 pl-1.5 pr-3 py-1.5 text-left backdrop-blur-md border-0 cursor-pointer hover:bg-surface-elevated transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              aria-label="查看或编辑个人资料"
+            >
+              <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-surface-elevated border border-white/10">
+                {profile?.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center text-text-muted text-[11px] font-medium">
+                    {(profile?.nickname || '?').slice(0, 1)}
+                  </span>
+                )}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-text-primary text-[12px] font-medium leading-tight">
+                  {profile?.nickname || '加载中…'}
+                </span>
+                <span className="block truncate text-text-muted text-[11px] leading-tight">
+                  {user.email}
+                </span>
+              </span>
+            </button>
             <Button variant="pill" onClick={() => signOut()}>
               退出
             </Button>
+            <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
           </motion.div>
         ) : (
           <motion.div

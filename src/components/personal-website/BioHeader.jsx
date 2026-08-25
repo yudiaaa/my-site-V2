@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { siteContent } from '@/data/siteContent'
 import { SiteSection } from './SiteSection'
 
