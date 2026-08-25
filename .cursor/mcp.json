@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+      "Figma AI Bridge": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "figma-developer-mcp",
+          "--stdio"
+        ],
+        "env": {
+          "FIGMA_API_KEY": "figd_A3LmKGgrpnCbJg8hxcn33vk4K_saIGuppEB5FCkf"
+        },
+        "fromGalleryId": "GLips.Figma-Context-MCP"
+      }
+  }
+}
